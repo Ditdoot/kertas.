@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #fbf4e6;
+  color: #2b2219;
+}
+
+.paper-grain {
+  background-image: radial-gradient(rgba(43, 34, 25, 0.05) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+.halftone-pink {
+  background-image: radial-gradient(#e2668e 1.4px, transparent 1.4px);
+  background-size: 7px 7px;
+}
+
+.tape {
+  background: #f0d9a8;
+  transform: rotate(-6deg);
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+  50% {
+    transform: translateY(-4px) rotate(var(--tilt, 0deg));
+  }
+}
