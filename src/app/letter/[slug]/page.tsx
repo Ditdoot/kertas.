@@ -4,24 +4,15 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getLocale } from "@/lib/i18n/server";
 import { LetterCard } from "@/components/letter-card";
-import { isValidSlug } from "@/lib/letters/slug";
 import { parseDesign } from "@/lib/letters/design";
+import { getLetterBySlug } from "@/lib/letters/queries";
+import { markRead } from "@/lib/letters/actions";
 
 type Props = { params: Promise<{ slug: string }> };
 
-// RLS yang menentukan siapa boleh membaca: publik untuk semua, direct hanya
-// untuk penerima, dan pemilik selalu bisa membuka suratnya sendiri.
 async function getLetter(slug: string) {
-  if (!isValidSlug(slug)) return null;
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("letters")
-    .select(
-      "id, author_id, slug, title, content, visibility, status, published_at, created_at, profiles(username, display_name)",
-    )
-    .eq("slug", slug)
-    .maybeSingle();
-  return data;
+  return getLetterBySlug(supabase, slug);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -44,11 +35,15 @@ export default async function LetterPage({ params }: Props) {
     data: { user },
   } = await supabase.auth.getUser();
   const isOwner = user?.id === letter.author_id;
+  const isRecipient = letter.visibility === "direct" && user?.id === letter.recipient_id;
+
+  // Penerima membuka surat direct → tandai sudah dibaca (idempoten).
+  if (isRecipient) await markRead(letter.id);
 
   const locale = await getLocale();
   const id_ = locale === "id";
   const design = parseDesign(letter.content);
-  const author = Array.isArray(letter.profiles) ? letter.profiles[0] : letter.profiles;
+  const author = letter.profile;
   const authorName = author?.display_name || author?.username || "seseorang";
   const date = new Date(letter.published_at ?? letter.created_at);
 

@@ -34,6 +34,12 @@ export default async function DashboardPage() {
           kertas<span className="text-riso-pink">.</span>
         </Link>
         <div className="flex items-center gap-4">
+          <Link href="/inbox" className="font-mono text-xs text-ink-soft hover:text-ink">
+            {t("nav.inbox")}
+          </Link>
+          <Link href="/explore" className="font-mono text-xs text-ink-soft hover:text-ink">
+            {t("nav.explore")}
+          </Link>
           <Link
             href="/create"
             className="rounded-full bg-ink px-4 py-1.5 font-mono text-xs text-paper transition hover:bg-ink-soft"

@@ -31,10 +31,15 @@ src/
     page.tsx            landing
     login/page.tsx      tombol Google OAuth
     auth/callback/      tukar code → session
-    dashboard/page.tsx  protected route pertama
-  components/           ornamen ASCII, dsb.
+    dashboard/page.tsx  surat milikku (draf + terbit)
+    create/page.tsx     editor kartu
+    letter/[slug]/      halaman baca surat
+    explore/page.tsx    surat publik
+    inbox/page.tsx      surat direct yang dikirim ke aku
+  components/           ornamen ASCII, letter-card, dsb.
   lib/
     auth/actions.ts     signInWithGoogle, signOut
+    letters/            design tokens, slug, queries, server actions
     i18n/               dictionary ID/EN + locale cookie
     supabase/           client (browser), server, middleware
   middleware.ts         refresh session + guard route
@@ -43,8 +48,8 @@ src/
 ## Milestone
 
 - [x] M0: scaffold, tokens, i18n, auth Google, landing, dashboard kosong
-- [ ] M1: schema database (`profiles`, `letters`) + RLS
-- [ ] M2: editor kartu (kanvas, panel style, autosave draf)
-- [ ] M3: publish + halaman `/letter/[slug]`
-- [ ] M4: `/explore`, `/inbox`, direct letters
+- [x] M1: schema database (`profiles`, `letters`) + RLS
+- [x] M2: editor kartu (kanvas, panel style, autosave draf)
+- [x] M3: publish + halaman `/letter/[slug]`
+- [x] M4: `/explore`, `/inbox`, direct letters
 - [ ] M5: polish, animasi buka amplop, deploy Vercel

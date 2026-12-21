@@ -105,8 +105,29 @@ export async function publishLetter(input: {
 
   revalidatePath("/dashboard");
   revalidatePath("/explore");
+  revalidatePath("/inbox");
   revalidatePath(`/letter/${slug}`);
   return { ok: true, slug };
+}
+
+// Tandai surat direct sebagai sudah dibaca. Hanya penerimanya yang bisa;
+// RLS "update recipient read" membatasi barisnya.
+export async function markRead(id: string): Promise<void> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+
+  const { error } = await supabase
+    .from("letters")
+    .update({ read_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("recipient_id", user.id)
+    .is("read_at", null);
+
+  if (error) return;
+  revalidatePath("/inbox");
 }
 
 // Dipakai langsung sebagai form action di dashboard, jadi tidak
@@ -127,4 +148,5 @@ export async function unpublishLetter(id: string): Promise<void> {
   if (error) return;
   revalidatePath("/dashboard");
   revalidatePath("/explore");
+  revalidatePath("/inbox");
 }
