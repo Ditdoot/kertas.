@@ -27,6 +27,11 @@ export async function getProfiles(
   return map;
 }
 
+// Nama penulis: display_name → username → fallback yang ikut bahasa halaman.
+export function authorLabel(author: Profile | undefined, indonesian: boolean) {
+  return author?.display_name || author?.username || (indonesian ? "seseorang" : "someone");
+}
+
 // RLS yang menentukan siapa boleh membaca: publik untuk semua, direct hanya
 // untuk penerima, dan pemilik selalu bisa membuka suratnya sendiri.
 export async function getLetterBySlug(supabase: SupabaseClient, slug: string) {

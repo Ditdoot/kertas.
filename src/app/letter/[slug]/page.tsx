@@ -4,8 +4,9 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getLocale } from "@/lib/i18n/server";
 import { LetterCard } from "@/components/letter-card";
+import { EnvelopeReveal } from "@/components/envelope-reveal";
 import { parseDesign } from "@/lib/letters/design";
-import { getLetterBySlug } from "@/lib/letters/queries";
+import { authorLabel, getLetterBySlug } from "@/lib/letters/queries";
 import { markRead } from "@/lib/letters/actions";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -43,8 +44,7 @@ export default async function LetterPage({ params }: Props) {
   const locale = await getLocale();
   const id_ = locale === "id";
   const design = parseDesign(letter.content);
-  const author = letter.profile;
-  const authorName = author?.display_name || author?.username || "seseorang";
+  const authorName = authorLabel(letter.profile ?? undefined, id_);
   const date = new Date(letter.published_at ?? letter.created_at);
 
   return (
@@ -67,7 +67,9 @@ export default async function LetterPage({ params }: Props) {
           </p>
         )}
 
-        <LetterCard design={design} title={letter.title} scale="read" />
+        <EnvelopeReveal openLabel={id_ ? "buka surat" : "open letter"}>
+          <LetterCard design={design} title={letter.title} scale="read" />
+        </EnvelopeReveal>
 
         <footer className="mt-6 flex flex-wrap items-center justify-between gap-3 px-1 font-mono text-[11px] text-ink-faint">
           <span>

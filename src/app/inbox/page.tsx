@@ -4,7 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getLocale } from "@/lib/i18n/server";
 import { LetterCard } from "@/components/letter-card";
 import { parseDesign } from "@/lib/letters/design";
-import { getProfiles } from "@/lib/letters/queries";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { authorLabel, getProfiles } from "@/lib/letters/queries";
+import { SiteHeader } from "@/components/site-header";
 
 export const metadata = { title: "inbox — kertas." };
 
@@ -16,6 +18,7 @@ export default async function InboxPage() {
   if (!user) redirect("/login?next=/inbox");
 
   const locale = await getLocale();
+  const t = getDictionary(locale);
   const id_ = locale === "id";
 
   // RLS "read direct addressed to me" membatasi ke surat untuk user ini.
@@ -36,14 +39,7 @@ export default async function InboxPage() {
 
   return (
     <main className="paper-grain min-h-screen">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-        <Link href="/" className="font-display text-2xl tracking-tight">
-          kertas<span className="text-riso-pink">.</span>
-        </Link>
-        <Link href="/dashboard" className="font-mono text-xs text-ink-soft hover:text-ink">
-          ← {id_ ? "kartuku" : "my cards"}
-        </Link>
-      </header>
+      <SiteHeader t={t} active="inbox" showCreate={false} />
 
       <section className="mx-auto max-w-5xl px-6 py-10">
         <div className="flex items-baseline justify-between gap-4">
@@ -84,23 +80,26 @@ export default async function InboxPage() {
                 <li key={letter.id}>
                   <Link
                     href={`/letter/${letter.slug}`}
-                    className="relative block transition hover:-translate-y-0.5"
+                    className="block transition hover:-translate-y-0.5"
                   >
-                    <LetterCard design={parseDesign(letter.content)} title={letter.title} />
-                    {isUnread && (
-                      <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-riso-red px-2 py-0.5 font-mono text-[10px] text-paper">
+                    <LetterCard
+                      design={parseDesign(letter.content)}
+                      title={letter.title}
+                      className="h-full"
+                    />
+                  </Link>
+                  <div className="mt-2 flex items-center justify-between gap-3 px-1 font-mono text-[11px] text-ink-faint">
+                    <span className="min-w-0 truncate">
+                      {id_ ? "dari" : "from"} {authorLabel(author, id_)}
+                    </span>
+                    {/* Status di luar kartu supaya tidak menutupi dekorasi. */}
+                    {isUnread ? (
+                      <span className="shrink-0 rounded-full bg-riso-red px-2 py-0.5 text-[10px] text-paper">
                         {id_ ? "baru" : "new"}
                       </span>
+                    ) : (
+                      <span className="shrink-0">{id_ ? "dibaca" : "read"}</span>
                     )}
-                  </Link>
-                  <div className="mt-2 flex items-center justify-between px-1 font-mono text-[11px] text-ink-faint">
-                    <span className="truncate">
-                      {id_ ? "dari" : "from"}{" "}
-                      {author?.display_name || author?.username || "seseorang"}
-                    </span>
-                    <span>
-                      {isUnread ? (id_ ? "belum dibaca" : "unread") : id_ ? "dibaca" : "read"}
-                    </span>
                   </div>
                 </li>
               );

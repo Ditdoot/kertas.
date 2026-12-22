@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { getLocale } from "@/lib/i18n/server";
-import { getDictionary } from "@/lib/i18n/dictionaries";
 import { signInWithGoogle } from "@/lib/auth/actions";
 import { LocaleSwitch } from "@/lib/i18n/locale-switch";
 
@@ -11,7 +10,6 @@ export default async function LoginPage({
 }) {
   const { next, error } = await searchParams;
   const locale = await getLocale();
-  const t = getDictionary(locale);
   const signIn = signInWithGoogle.bind(null, next);
 
   return (

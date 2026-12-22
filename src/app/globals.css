@@ -35,3 +35,106 @@ body {
     transform: translateY(-4px) rotate(var(--tilt, 0deg));
   }
 }
+
+/* Buka amplop di halaman surat */
+@keyframes envelope-idle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-1.5deg);
+  }
+}
+
+@keyframes flap-open {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(-180deg);
+  }
+}
+
+/* Surat keluar dari mulut amplop: mulai selebar amplop (--letter-from),
+   lalu tumbuh ke ukuran penuh sambil naik sedikit. transform-origin berada
+   di mulut amplop supaya pertumbuhannya terasa keluar dari dalam. */
+@keyframes letter-out {
+  0% {
+    opacity: 0;
+    transform: translateY(26px) scale(var(--letter-from, 0.55));
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(-4px) scale(0.82);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes seal-break {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+}
+
+@keyframes envelope-settle {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(26px) scale(0.96);
+  }
+}
+
+.envelope-idle {
+  animation: envelope-idle 4.5s ease-in-out infinite;
+}
+
+.envelope-opening .envelope-flap {
+  animation: flap-open 0.6s cubic-bezier(0.5, 0, 0.15, 1) forwards;
+  backface-visibility: hidden;
+  z-index: 30;
+}
+
+.envelope-opening .envelope-seal {
+  animation: seal-break 0.3s ease forwards;
+}
+
+.envelope-opening {
+  animation: envelope-settle 0.5s cubic-bezier(0.4, 0, 0.6, 1) 0.9s forwards;
+  pointer-events: none;
+}
+
+.letter-opening {
+  /* Mulut amplop (h-48 = 192px, top-6 = 24px): 24 + 96 = 120px. */
+  --letter-from: 0.45;
+  transform-origin: 50% 120px;
+  animation: letter-out 1.2s cubic-bezier(0.3, 0.7, 0.2, 1) 0.35s both;
+}
+
+/* Layar lebih lebar: amplop w-96 h-56 (384×224) di top-10, jadi mulut ada di
+   40 + 112 = 152px; skala awal dinaikkan supaya lebar surat ≈ lebar amplop. */
+@media (min-width: 640px) {
+  .letter-opening {
+    --letter-from: 0.55;
+    transform-origin: 50% 152px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope-idle,
+  .envelope-opening,
+  .envelope-opening .envelope-flap,
+  .envelope-opening .envelope-seal,
+  .letter-opening {
+    animation: none;
+  }
+}

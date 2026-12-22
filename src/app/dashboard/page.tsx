@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { signOut } from "@/lib/auth/actions";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { LetterCard } from "@/components/letter-card";
 import { parseDesign } from "@/lib/letters/design";
 import { unpublishLetter } from "@/lib/letters/actions";
+import { SiteHeader } from "@/components/site-header";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -29,33 +29,7 @@ export default async function DashboardPage() {
 
   return (
     <main className="paper-grain min-h-screen">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-        <Link href="/" className="font-display text-2xl tracking-tight">
-          kertas<span className="text-riso-pink">.</span>
-        </Link>
-        <div className="flex items-center gap-4">
-          <Link href="/inbox" className="font-mono text-xs text-ink-soft hover:text-ink">
-            {t("nav.inbox")}
-          </Link>
-          <Link href="/explore" className="font-mono text-xs text-ink-soft hover:text-ink">
-            {t("nav.explore")}
-          </Link>
-          <Link
-            href="/create"
-            className="rounded-full bg-ink px-4 py-1.5 font-mono text-xs text-paper transition hover:bg-ink-soft"
-          >
-            + {t("nav.create")}
-          </Link>
-          <form action={signOut}>
-            <button
-              type="submit"
-              className="rounded-full border border-ink px-3 py-1 font-mono text-xs text-ink transition hover:bg-ink hover:text-paper"
-            >
-              {t("nav.logout")}
-            </button>
-          </form>
-        </div>
-      </header>
+      <SiteHeader t={t} active="dashboard" showLogout />
 
       <section className="mx-auto max-w-5xl px-6 py-10">
         <h1 className="font-display text-3xl">{id_ ? "Kartumu" : "Your cards"}</h1>
@@ -95,7 +69,7 @@ export default async function DashboardPage() {
                     className="h-full"
                   />
                 </Link>
-                <div className="mt-2 flex items-center justify-between px-1 font-mono text-[11px] text-ink-faint">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 font-mono text-[11px] text-ink-faint">
                   <span>
                     {letter.status === "draft"
                       ? id_ ? "draf" : "draft"

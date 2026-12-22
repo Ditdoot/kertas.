@@ -4,8 +4,8 @@ import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { LetterCard } from "@/components/letter-card";
 import { parseDesign } from "@/lib/letters/design";
-import { getProfiles } from "@/lib/letters/queries";
-import { LocaleSwitch } from "@/lib/i18n/locale-switch";
+import { authorLabel, getProfiles } from "@/lib/letters/queries";
+import { SiteHeader } from "@/components/site-header";
 
 export const metadata = { title: "jelajah — kertas." };
 
@@ -32,23 +32,7 @@ export default async function ExplorePage() {
 
   return (
     <main className="paper-grain min-h-screen">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-        <Link href="/" className="font-display text-2xl tracking-tight">
-          kertas<span className="text-riso-pink">.</span>
-        </Link>
-        <nav className="flex items-center gap-5 font-mono text-xs text-ink-soft">
-          <LocaleSwitch className="hover:text-ink" />
-          <Link href="/inbox" className="hover:text-ink">
-            {t("nav.inbox")}
-          </Link>
-          <Link
-            href="/dashboard"
-            className="rounded-full border border-ink px-3 py-1 text-ink transition hover:bg-ink hover:text-paper"
-          >
-            {t("nav.dashboard")}
-          </Link>
-        </nav>
-      </header>
+      <SiteHeader t={t} active="explore" showCreate={false} />
 
       <section className="mx-auto max-w-5xl px-6 py-10">
         <h1 className="font-display text-3xl">{id_ ? "Taman surat publik" : "The public garden"}</h1>
@@ -91,10 +75,9 @@ export default async function ExplorePage() {
                       className="h-full"
                     />
                   </Link>
-                  <div className="mt-2 flex items-center justify-between px-1 font-mono text-[11px] text-ink-faint">
-                    <span className="truncate">
-                      {id_ ? "dari" : "from"}{" "}
-                      {author?.display_name || author?.username || "seseorang"}
+                  <div className="mt-2 flex items-center justify-between gap-3 px-1 font-mono text-[11px] text-ink-faint">
+                    <span className="min-w-0 truncate">
+                      {id_ ? "dari" : "from"} {authorLabel(author, id_)}
                     </span>
                     {letter.published_at && (
                       <span>
